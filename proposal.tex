@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{hyperref}
+
+\title{257 Project Proposal}
+\author{Evan \& Josh}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Project Description}
+
+We plan on answering the question "Does knowing where the ball is on a soccer field help us in predicting where a player moves?". Our plan is to fit a 2d gaussian process to the players movement, one process using the ball as an input and one without. This would give us a "heatmap/probability surface" of the expected movement of the player. \\
+
+Our idea is to have a sequence of times when we know a player's location, mask a subset of frames in the middle, and then compare the gaussian process fit to the actual location of the player during the masked period. \\
+
+The basic application of this would be to predict where a player was if a tracker broke. However, we envision the most practical application to apply to off-ball movement of players. With the ball being tracked in the dataset, we can see where players move when their opponent has possession of the move. For defenders, we can see which defenders play the ball more and which defenders roll back towards the goal. The final end goal of this application would be to observe defenders' movements when conceding a goal. \\
+
+\section{Dataset}
+
+The dataset we plan on using is the Metrica Sports Sample Data, found \href{https://github.com/metrica-sports/sample-data}{here}. The data consists of three association soccer matches, which includes player location information, as well as ball location information. The locations are given as x and y coordinates, each normalized to [0, 1], where the field size is 105m x 68m, with the kickoff location being considered as (0.5, 0.5). \\
+
+The dataset does not label player positions, but we can use their location at kickoff to determine the player position. \\
+
+
+\end{document}
