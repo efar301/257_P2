@@ -20,10 +20,10 @@ all_players = c(
 	"Player9",
 	"Player10"
 )
-t0 = 600
+t0 = 500
 tn = 1100
-ts = 937.08
-te = 963.68
+ts = 805.84
+te = 879.36
 stride = 12
 smoothsec = .16
 snaptimes = seq(from = ts, to = te, length.out = 4)
@@ -65,24 +65,24 @@ truth = widen(rows, all_players)
 truth = truth[truth$time >= t0 - 0.0001, ]
 
 wide = tidyr::pivot_wider(
-    truth[, c("frame", "time", "player", "x", "y")],
-    id_cols = c(frame, time),
-    names_from = player,
-    values_from = c(x, y),
-    names_glue = "{player}_{.value}"
+	truth[, c("frame", "time", "player", "x", "y")],
+	id_cols = c(frame, time),
+	names_from = player,
+	values_from = c(x, y),
+	names_glue = "{player}_{.value}"
 )
 
 wide = dplyr::left_join(
-    wide,
-    unique(truth[, c("frame", "time", "ballx", "bally")]),
-    by = c("frame", "time")
+	wide,
+	unique(truth[, c("frame", "time", "ballx", "bally")]),
+	by = c("frame", "time")
 )
 
 other_players = setdiff(all_players, target)
 
 predictors = c(
-    paste0(other_players, "_x"),
-    paste0(other_players, "_y")
+	paste0(other_players, "_x"),
+	paste0(other_players, "_y")
 )
 
 responses = paste0(target, c("_x", "_y"))
@@ -118,7 +118,6 @@ fitpredict = function(ball = TRUE) {
 		scale = attr(Xtrain, "scaled:scale")
 	)
 
-
 	gpx = gpkm(Xtrain, train[[responses[1]]], kernel = "matern52")
 	gpy = gpkm(Xtrain, train[[responses[2]]], kernel = "matern52")
 
@@ -145,9 +144,6 @@ fitpredict = function(ball = TRUE) {
 
 
 summarize = function(results, name) {
-	baseline = sqrt(
-		(lastseen$x - results$truex)^2 + (lastseen$y - results$truey)^2
-	)
 	data.frame(
 		model = name,
 		ntrain = attr(results, "ntrain"),
@@ -161,14 +157,13 @@ summarize = function(results, name) {
 				100 *
 					mean(
 						abs(results$predx - results$truex) <=
-							1.96 * results$sdx &
+							2.498 * results$sdx &
 							abs(results$predy - results$truey) <=
-								1.96 * results$sdy
+								2.498 * results$sdy
 					)
 			),
 			"%"
-		),
-		baseline = round(mean(baseline), 2)
+		)
 	)
 }
 
@@ -345,7 +340,7 @@ plottime = function(results, name) {
 
 	ggplot(long, aes(time)) +
 		geom_ribbon(
-			aes(ymin = pred - 1.96 * se, ymax = pred + 1.96 * se),
+			aes(ymin = pred - 2.498 * se, ymax = pred + 2.498 * se),
 			fill = "red",
 			alpha = 0.15
 		) +
@@ -375,7 +370,13 @@ ggsave(
 	height = 7.5,
 	bg = "white"
 )
-ggsave("257_P2/data/gp_time_no_ball.png", rawtime, width = 8, height = 5.5, bg = "white")
+ggsave(
+	"257_P2/data/gp_time_no_ball.png",
+	rawtime,
+	width = 8,
+	height = 5.5,
+	bg = "white"
+)
 
 write.csv(
 	cbind(model = "raw", raw),
@@ -396,7 +397,13 @@ ggsave(
 	height = 7.5,
 	bg = "white"
 )
-ggsave("257_P2/figs/gp_time_ball.png", balltime, width = 8, height = 5.5, bg = "white")
+ggsave(
+	"257_P2/figs/gp_time_ball.png",
+	balltime,
+	width = 8,
+	height = 5.5,
+	bg = "white"
+)
 
 write.csv(
 	cbind(model = "ball", ball),
@@ -404,3 +411,6 @@ write.csv(
 	row.names = FALSE
 )
 
+
+print(summarize(raw, target))
+print(summarize(ball, target))
