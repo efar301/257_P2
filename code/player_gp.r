@@ -20,13 +20,18 @@ all_players = c(
 	"Player9",
 	"Player10"
 )
-t0 = 500
-tn = 1100
+t0 = 775
+tn = 925
 ts = 805.84
 te = 879.36
+# t0 = 1000
+# tn = 2200
+# ts = 1529.36
+# te = 1710.72
+il = te - ts
 stride = 12
 smoothsec = .16
-snaptimes = seq(from = ts, to = te, length.out = 4)
+snaptimes = seq(from = ts + (il / 4), to = te - (il / 4), length.out = 4)
 
 fieldx = 105
 fieldy = 68
@@ -87,13 +92,12 @@ predictors = c(
 
 responses = paste0(target, c("_x", "_y"))
 
+wide = wide[complete.cases(wide), ]
 hidden = wide$time >= ts & wide$time <= te
-
 
 fitpredict = function(ball = TRUE) {
 	cols = predictors
 
-	cols = predictors
 	if (ball) {
 		cols = c(cols, "ballx", "bally")
 	}
@@ -118,8 +122,8 @@ fitpredict = function(ball = TRUE) {
 		scale = attr(Xtrain, "scaled:scale")
 	)
 
-	gpx = gpkm(Xtrain, train[[responses[1]]], kernel = "matern52")
-	gpy = gpkm(Xtrain, train[[responses[2]]], kernel = "matern52")
+	gpx = gpkm(Xtrain, train[[responses[1]]], kernel = "matern12")
+	gpy = gpkm(Xtrain, train[[responses[2]]], kernel = "matern12")
 
 	predx = gpx$pred(Xtest, se.fit = TRUE)
 	predy = gpy$pred(Xtest, se.fit = TRUE)
@@ -361,8 +365,7 @@ cat("\n=== run 1: no ball position ===\n")
 raw = fitpredict(ball = FALSE)
 rawheat = plotsnaps(raw, "no ball")
 rawtime = plottime(raw, "no ball")
-print(rawheat)
-print(rawtime)
+
 ggsave(
 	"257_P2/figs/gp_heatmap_no_ball.png",
 	rawheat,
@@ -371,7 +374,7 @@ ggsave(
 	bg = "white"
 )
 ggsave(
-	"257_P2/data/gp_time_no_ball.png",
+	"257_P2/figs/gp_time_no_ball.png",
 	rawtime,
 	width = 8,
 	height = 5.5,
@@ -388,8 +391,7 @@ cat("\n=== run 1: yes ball position ===\n")
 ball = fitpredict(ball = TRUE)
 ballheat = plotsnaps(ball, "with ball")
 balltime = plottime(ball, "with ball")
-print(ballheat)
-print(balltime)
+
 ggsave(
 	"257_P2/figs/gp_heatmap_ball.png",
 	ballheat,
@@ -411,6 +413,13 @@ write.csv(
 	row.names = FALSE
 )
 
+
+print(rawheat)
+print(ballheat)
+
+
+print(rawtime)
+print(balltime)
 
 print(summarize(raw, target))
 print(summarize(ball, target))
