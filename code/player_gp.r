@@ -92,7 +92,9 @@ predictors = c(
 
 responses = paste0(target, c("_x", "_y"))
 
+print(nrow(wide))
 wide = wide[complete.cases(wide), ]
+print(nrow(wide))
 hidden = wide$time >= ts & wide$time <= te
 
 fitpredict = function(ball = TRUE) {
